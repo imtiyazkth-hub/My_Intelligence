@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Emotional Intelligence Questionnaire</title>
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,sans-serif;background:#f5f5f7;color:#1a1a1a;padding:16px}
+  .wrap{max-width:680px;margin:0 auto}
+  .header{background:#4f46e5;color:#fff;border-radius:14px;padding:24px;margin-bottom:20px;text-align:center}
+  .header h1{font-size:22px;font-weight:600;margin-bottom:6px}
+  .header p{font-size:14px;opacity:0.85}
+  .info-card{background:#fff;border:1px solid #e5e5e5;border-radius:14px;padding:24px;margin-bottom:20px}
+  .info-card h2{font-size:16px;font-weight:600;margin-bottom:4px;color:#1a1a1a}
+  .info-card p{font-size:13px;color:#666;margin-bottom:20px}
+  .field{margin-bottom:14px}
+  .field label{display:block;font-size:13px;font-weight:600;color:#333;margin-bottom:5px}
+  .field input{width:100%;padding:10px 12px;border:1px solid #d0d0d0;border-radius:8px;font-size:14px;color:#1a1a1a;background:#fafafa;outline:none}
+  .field input:focus{border-color:#4f46e5;background:#fff}
+  .field .hint{font-size:11px;color:#999;margin-top:3px}
+  .start-btn{width:100%;padding:13px;background:#4f46e5;color:#fff;border:none;border-radius:10px;font-size:15px;font-weight:600;cursor:pointer;margin-top:6px}
+  .start-btn:hover{opacity:0.9}
+  #quiz-section{display:none}
+  .progress-wrap{background:#fff;border-radius:10px;padding:14px 16px;margin-bottom:16px;border:1px solid #e5e5e5}
+  .progress-text{font-size:13px;color:#666;margin-bottom:6px}
+  .progress-bar{height:6px;background:#e5e5e5;border-radius:3px}
+  .progress-fill{height:6px;background:#4f46e5;border-radius:3px;transition:width 0.3s}
+  .qcard{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:16px;margin-bottom:10px}
+  .qnum{font-size:11px;font-weight:600;color:#4f46e5;margin-bottom:4px;text-transform:uppercase;letter-spacing:0.5px}
+  .qtext{font-size:14px;color:#1a1a1a;margin-bottom:12px;line-height:1.55}
+  .opts{display:flex;gap:6px;flex-wrap:wrap}
+  .opt{cursor:pointer;padding:6px 11px;border-radius:8px;border:1px solid #d0d0d0;font-size:12px;color:#555;background:#fafafa;transition:all 0.15s;user-select:none}
+  .opt:hover{background:#eef2ff;color:#4f46e5;border-color:#a5b4fc}
+  .opt.sel{background:#4f46e5;color:#fff;border-color:#4f46e5}
+  .submit-btn{display:block;width:100%;padding:14px;background:#4f46e5;color:#fff;border:none;border-radius:10px;font-size:15px;cursor:pointer;font-weight:600;margin-top:20px;transition:opacity 0.2s}
+  .submit-btn:disabled{opacity:0.35;cursor:not-allowed}
+  .result{background:#fff;border-radius:14px;padding:24px;margin-top:20px;border:1px solid #e5e5e5;display:none}
+  .score-circle{width:110px;height:110px;border-radius:50%;background:#eef2ff;border:3px solid #4f46e5;display:flex;flex-direction:column;align-items:center;justify-content:center;margin:0 auto 16px}
+  .score-num{font-size:32px;font-weight:700;color:#4f46e5;line-height:1}
+  .score-sub{font-size:11px;color:#888;margin-top:2px}
+  .level{font-size:20px;font-weight:700;text-align:center;margin-bottom:8px}
+  .level-desc{font-size:14px;color:#555;text-align:center;line-height:1.6;margin-bottom:20px;padding:0 10px}
+  .dim-title{font-size:13px;font-weight:600;color:#333;margin-bottom:10px}
+  .dim-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px}
+  .dim-card{background:#f8f8f8;border-radius:10px;padding:12px}
+  .dim-name{font-size:12px;font-weight:600;color:#333;margin-bottom:4px}
+  .dim-val{font-size:18px;font-weight:700;color:#4f46e5}
+  .dim-max{font-size:11px;color:#888}
+  .bar-bg{height:5px;background:#e5e5e5;border-radius:3px;margin-top:5px}
+  .bar-fill{height:5px;border-radius:3px;transition:width 0.5s}
+  .email-status{padding:12px 16px;border-radius:10px;font-size:13px;font-weight:600;text-align:center;margin-top:16px}
+  .email-sending{background:#fef9c3;color:#854d0e}
+  .email-sent{background:#dcfce7;color:#166534}
+  .email-fail{background:#fee2e2;color:#991b1b}
+  .reset{display:block;margin:16px auto 0;padding:8px 20px;background:transparent;border:1px solid #ccc;border-radius:8px;font-size:13px;cursor:pointer;color:#666}
+  .info-error{color:#dc2626;font-size:13px;margin-bottom:10px;display:none}
+  @media(max-width:400px){.opts{flex-direction:column}.dim-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <h1>Emotional Intelligence Quiz</h1>
+    <p>Apni details bharo, phir 50 questions ka jawab do.</p>
+  </div>
+
+  <!-- STEP 1: Personal Info -->
+  <div class="info-card" id="info-section">
+    <h2>Aapki Jaankari</h2>
+    <p>Yeh details aapke result ke saath email hogi.</p>
+
+    <div class="field">
+      <label>Poora Naam *</label>
+      <input type="text" id="f-name" placeholder="e.g. Rahul Sharma">
+    </div>
+    <div class="field">
+      <label>Umar (Age) *</label>
+      <input type="number" id="f-age" placeholder="e.g. 22" min="5" max="100">
+    </div>
+    <div class="field">
+      <label>Desh (Country) *</label>
+      <input type="text" id="f-country" placeholder="e.g. India">
+    </div>
+    <div class="field">
+      <label>Mobile Number *</label>
+      <input type="tel" id="f-mobile" placeholder="e.g. +91 98765 43210">
+      <div class="hint">Country code zaroor likho — jaise India ke liye +91</div>
+    </div>
+
+    <div class="info-error" id="info-error">Kripya sab fields bharein.</div>
+    <button class="start-btn" onclick="startQuiz()">Quiz Shuru Karo →</button>
+  </div>
+
+  <!-- STEP 2: Quiz -->
+  <div id="quiz-section">
+    <div class="progress-wrap">
+      <div class="progress-text" id="prog-text">0 / 50 jawab diye</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div id="questions"></div>
+    <button class="submit-btn" id="submit-btn" disabled onclick="showResult()">Result Dekho &amp; Submit Karo</button>
+    <div class="result" id="result-box"></div>
+  </div>
+
+</div>
+
+<script>
+emailjs.init("Phx0w1ZN1RSs2Q6_0");
+
+const SERVICE_ID  = "service_zd8hsnh";
+const TEMPLATE_ID = "template_hylvne5";
+
+let userName="", userAge="", userCountry="", userMobile="";
+
+function startQuiz(){
+  userName    = document.getElementById('f-name').value.trim();
+  userAge     = document.getElementById('f-age').value.trim();
+  userCountry = document.getElementById('f-country').value.trim();
+  userMobile  = document.getElementById('f-mobile').value.trim();
+  const err   = document.getElementById('info-error');
+  if(!userName||!userAge||!userCountry||!userMobile){
+    err.style.display='block'; return;
+  }
+  err.style.display='none';
+  document.getElementById('info-section').style.display='none';
+  document.getElementById('quiz-section').style.display='block';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+const questions=[
+  {n:1,t:"I am aware of my emotions (anger, love, fear, hatred).",r:false},
+  {n:2,t:"I do my work in an organized way.",r:false},
+  {n:3,t:"I have clear perception of my goals.",r:false},
+  {n:4,t:"I deal with obstacles efficiently to attain the goal.",r:false},
+  {n:5,t:"I learn by mistakes.",r:false},
+  {n:6,t:"I may adopt any way to complete my work.",r:true},
+  {n:7,t:"I understand others when they are emotionally upset.",r:false},
+  {n:8,t:"I am ready to help others achieving their goals.",r:false},
+  {n:9,t:"I suggest different methods of study to others so that they can develop in their study.",r:false},
+  {n:10,t:"I fully understand the people views.",r:false},
+  {n:11,t:"I am unable to understand the emotions (like, anger, love, fear) of others through their talks and discussion.",r:true},
+  {n:12,t:"I listen to what others expressed and use that information in a proper way.",r:false},
+  {n:13,t:"I express my emotions (love, hatred, and anger) according to the situation.",r:false},
+  {n:14,t:"I guide others to do what is required to attain their goal.",r:false},
+  {n:15,t:"I appreciate achievements of my classmates.",r:false},
+  {n:16,t:"I provide useful suggestions to my friend keeping in mind their emotional state.",r:false},
+  {n:17,t:"I am aware when my classmates are in emotional pressure.",r:false},
+  {n:18,t:"I do not care about what others think.",r:true},
+  {n:19,t:"I am well aware of others' emotions.",r:false},
+  {n:20,t:"I am willing to sacrifice my benefits for the sake of society.",r:false},
+  {n:21,t:"I am ready to help others after knowing their emotional distress.",r:false},
+  {n:22,t:"I am aware of the latent (hidden) social groups in the class.",r:false},
+  {n:23,t:"I use views of different people for my benefits.",r:true},
+  {n:24,t:"I respect people of different socio-economic background.",r:false},
+  {n:25,t:"I handle conflicting situations with my tricks.",r:false},
+  {n:26,t:"I am aware of my own development.",r:false},
+  {n:27,t:"I am confused when things are not in my favor.",r:true},
+  {n:28,t:"I go ahead for right reasons.",r:false},
+  {n:29,t:"I feel hesitated in presenting my views.",r:true},
+  {n:30,t:"I feel hesitant in talking to friends about their emotions.",r:true},
+  {n:31,t:"I am aware of which emotions are to be exhibited at what times.",r:false},
+  {n:32,t:"I lose control when I am in anger.",r:true},
+  {n:33,t:"I welcome the changes which are socially useful.",r:false},
+  {n:34,t:"I am very innovative in my work.",r:false},
+  {n:35,t:"I maintain honesty even with my enemies.",r:false},
+  {n:36,t:"I maintain mutual understanding among the members of the group.",r:false},
+  {n:37,t:"I believe in informal relationships amongst the members of the group.",r:false},
+  {n:38,t:"I listen peacefully when someone criticizes me.",r:false},
+  {n:39,t:"I encourage all members of my group.",r:false},
+  {n:40,t:"I believe the success of the group depends on the team efforts.",r:false},
+  {n:41,t:"I provide emotional support to all the members of the group.",r:false},
+  {n:42,t:"I take the entire credit of the success of my group.",r:true},
+  {n:43,t:"I show myself more energetic to get attention of my teachers.",r:true},
+  {n:44,t:"I appreciate the innovative work of others.",r:false},
+  {n:45,t:"I am able to enhance the quality of my work day by day.",r:false},
+  {n:46,t:"I feel uncomfortable while working in a group.",r:true},
+  {n:47,t:"I am in favor of cooperative behavior of the members among the group.",r:false},
+  {n:48,t:"I understand what my classmates are thinking in a particular situation.",r:false},
+  {n:49,t:"I am always in search of original solutions of the problems.",r:false},
+  {n:50,t:"I am able to deal with the effects of my emotional expressions like anger, love, hatred, etc.",r:false}
+];
+
+const opts=["Strongly agree","Agree","Neutral","Disagree","Strongly disagree"];
+const answers={};
+
+function updateProgress(){
+  const c=Object.keys(answers).length;
+  document.getElementById('prog-text').textContent=c+' / 50 jawab diye';
+  document.getElementById('prog-fill').style.width=(c/50*100)+'%';
+  document.getElementById('submit-btn').disabled=c<50;
+}
+
+function select(n,val){
+  answers[n]=val;
+  document.querySelectorAll('.opt[data-q="'+n+'"]').forEach(c=>{
+    c.classList.toggle('sel',parseInt(c.dataset.v)===val);
+  });
+  updateProgress();
+}
+
+const qDiv=document.getElementById('questions');
+questions.forEach(q=>{
+  const d=document.createElement('div');
+  d.className='qcard';
+  d.innerHTML='<div class="qnum">Sawaal '+q.n+' / 50</div><div class="qtext">'+q.t+'</div><div class="opts">'+
+    opts.map((o,i)=>'<span class="opt" data-q="'+q.n+'" data-v="'+(i+1)+'" onclick="select('+q.n+','+(i+1)+')">'+o+'</span>').join('')+
+  '</div>';
+  qDiv.appendChild(d);
+});
+
+const dims=[
+  {name:"Self-awareness",qs:[1,3,13,26,31],color:"#4f46e5"},
+  {name:"Self-regulation",qs:[2,4,27,29,32],color:"#0891b2"},
+  {name:"Motivation",qs:[5,28,34,45,49],color:"#d97706"},
+  {name:"Empathy",qs:[7,17,19,21,48],color:"#db2777"},
+  {name:"Social skills",qs:[8,9,14,36,39,40,47],color:"#7c3aed"},
+  {name:"Emotional management",qs:[6,11,18,23,42,43,46,50],color:"#059669"}
+];
+
+function showResult(){
+  let total=0;
+  questions.forEach(q=>{let v=answers[q.n];if(q.r)v=6-v;total+=v;});
+  const pct=Math.round((total-50)/200*100);
+
+  let level,desc,color;
+  if(pct>=80){level="Excellent EQ";desc="Kamaal ka emotional intelligence! Aap bahut self-aware, empathetic aur emotions manage karne mein expert hain.";color="#4f46e5";}
+  else if(pct>=65){level="High EQ";desc="Aapka emotional intelligence achha hai — self-management, empathy aur social skills sab strong hain.";color="#0891b2";}
+  else if(pct>=50){level="Average EQ";desc:"Theek-thaak emotional intelligence hai. Kuch areas mein sudhar ki gunjaaish hai.";color="#d97706";}
+  else if(pct>=35){level="Below Average EQ";desc="Emotional awareness aur empathy develop karne par dhyan dena helpful rahega.";color:"#d97706";}
+  else{level="Low EQ";desc="Improvement ki zaroorat hai. Self-awareness aur empathy par kaam karne se bahut farak pad sakta hai.";color:"#dc2626";}
+
+  let breakdownText="";
+  const dimHTML=dims.map(d=>{
+    const raw=d.qs.map(qi=>{const q=questions.find(x=>x.n===qi);let v=answers[qi]||3;if(q&&q.r)v=6-v;return v;}).reduce((a,b)=>a+b,0);
+    const max=d.qs.length*5;
+    const p=Math.round(raw/max*100);
+    breakdownText+=d.name+": "+raw+"/"+max+" ("+p+"%)\n";
+    return '<div class="dim-card"><div class="dim-name">'+d.name+'</div><div><span class="dim-val">'+raw+'</span><span class="dim-max"> / '+max+'</span></div><div class="bar-bg"><div class="bar-fill" style="width:'+p+'%;background:'+d.color+'"></div></div></div>';
+  }).join('');
+
+  const box=document.getElementById('result-box');
+  box.style.display='block';
+  box.innerHTML=
+    '<div class="score-circle"><div class="score-num">'+total+'</div><div class="score-sub">out of 250</div></div>'+
+    '<div class="level" style="color:'+color+'">'+level+'</div>'+
+    '<div class="level-desc">'+desc+'</div>'+
+    '<div class="dim-title">EQ Dimensions ka Breakdown:</div>'+
+    '<div class="dim-grid">'+dimHTML+'</div>'+
+    '<div class="email-status email-sending" id="email-status">📧 Aapka result email ho raha hai...</div>'+
+    '<button class="reset" onclick="location.reload()">Dobara shuru karo</button>';
+  box.scrollIntoView({behavior:'smooth'});
+
+  emailjs.send(SERVICE_ID, TEMPLATE_ID, {
+    to_email:     "imtiyazkth123@yahoo.com",
+    from_name:    userName,
+    user_age:     userAge,
+    user_country: userCountry,
+    user_mobile:  userMobile,
+    eq_score:     total+" / 250",
+    eq_level:     level,
+    eq_percent:   pct+"%",
+    breakdown:    breakdownText,
+    eq_desc:      desc
+  }).then(()=>{
+    const s=document.getElementById('email-status');
+    s.className='email-status email-sent';
+    s.textContent='✅ Result successfully email ho gaya — imtiyazkth123@yahoo.com';
+  }).catch(()=>{
+    const s=document.getElementById('email-status');
+    s.className='email-status email-fail';
+    s.textContent='⚠️ Email nahi gaya. Please apna result screenshot le lo.';
+  });
+}
+</script>
+</body>
+</html>
