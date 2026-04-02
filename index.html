@@ -73,8 +73,8 @@
     <p>Yeh details aapke result ke saath email hogi.</p>
 
     <div class="field">
-      <label>Poora Naam *</label>
-      <input type="text" id="f-name" placeholder="e.g. Rahul Sharma">
+      <label>Poora Naam (Full Name) *</label>
+      <input type="text" id="f-name" placeholder="e.g. Imtiyaz Surjapuri">
     </div>
     <div class="field">
       <label>Umar (Age) *</label>
@@ -90,8 +90,8 @@
       <div class="hint">Country code zaroor likho — jaise India ke liye +91</div>
     </div>
 
-    <div class="info-error" id="info-error">Kripya sab fields bharein.</div>
-    <button class="start-btn" onclick="startQuiz()">Quiz Shuru Karo →</button>
+    <div class="info-error" id="info-error">Kripya sab fields bharein (Please fill in all the fields).</div>
+    <button class="start-btn" onclick="startQuiz()">Quiz Shuru Karo (Start Quiz) →</button>
   </div>
 
   <!-- STEP 2: Quiz -->
@@ -101,7 +101,7 @@
       <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
     </div>
     <div id="questions"></div>
-    <button class="submit-btn" id="submit-btn" disabled onclick="showResult()">Result Dekho &amp; Submit Karo</button>
+    <button class="submit-btn" id="submit-btn" disabled onclick="showResult()">Result Dekho (Result) &amp; Submit Karo</button>
     <div class="result" id="result-box"></div>
   </div>
 
@@ -271,7 +271,7 @@ function showResult(){
   }).catch(()=>{
     const s=document.getElementById('email-status');
     s.className='email-status email-fail';
-    s.textContent='⚠️ Email nahi gaya. Please apna result screenshot le lo.';
+    s.textContent='⚠️ Email nahi gaya. Please apna result screenshot le lo Thankyou for your time X par @imtiyazkth Follow karlo.';
   });
 }
 </script>
